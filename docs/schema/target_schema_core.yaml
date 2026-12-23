@@ -1,0 +1,102 @@
+schema: child_care_providers_core
+generated_by: human
+date: 2026-10-17
+review_status: reviewed
+read_only: true
+
+conventions: |
+  Null semantics (applies to every harmonized column):
+    - NA in this document means system missing, not literal "NA"
+    - NA means the source does not report the concept
+    - For categorical columns, "unknown" means the source reports the
+      concept but the value is missing, blank, or ambiguous for this record.
+    - For character and integer columns, a missing value in a source that
+      reports the concept is also NA; the mapping YAML distinguishes the
+      two cases (not_collected vs. a mapped op).
+  Text columns preserve source text after trimming leading and trailing
+  whitespace. No case changes, reformatting, or normalization unless a
+  column's notes say otherwise.
+
+provenance:
+  - name: source_id
+    type: character
+    description: Raw filename without extension that the record came from.
+
+  - name: source_row_number
+    type: integer
+    description: 1-based row number of the record in the raw source file, excluding the header.
+
+  - name: source_record_id
+    type: character
+    description: Native record identifier as it appears in the source, if one exists.
+
+columns:
+  - name: provider_name
+    type: character
+    description: Name of the provider or facility as published by the source.
+    notes: |
+      Use the operating or facility name when the source distinguishes it
+      from a licensee or owner name. Licensee/owner names stay in natives.
+
+  - name: contact_name
+    type: character
+    description: Name of the facility operator or administrator as published by the source.
+    notes: |
+      Name of the individual to contact for more information about the facility.
+
+  - name: provider_type
+    type: categorical
+    description: Whether care is provided in a center or in the provider's residence.
+    domain:
+      center: Care in a non-residential facility, including licensed centers and preschools.
+      home: Care in the provider's residence, any licensed size (family, group, large family homes).
+      other: Source type is identifiable but is neither center nor home (e.g. a setting the source classifies separately and which cannot be assigned to either).
+      unknown: Source carries a type field but the value is missing or cannot be classified.
+
+  - name: operating_status
+    type: categorical
+    description: Whether the source indicates the provider is currently operating.
+    domain:
+      active: Source indicates the provider is licensed and operating, including provisional or probationary licenses that permit operation.
+      inactive: Source indicates the provider is closed, revoked, expired, surrendered, or otherwise not operating.
+      unknown: Source carries a status field but the value is missing, pending, or ambiguous.
+    notes: |
+      If the source publishes only active providers, the mapping may assign value active to all records in the source.
+
+  - name: street_address
+    type: character
+    description: Street address line(s) of the provider location.
+    notes: |
+      If the source splits street address across several columns, concat them with a single space.
+
+  - name: city
+    type: character
+    description: City, town, or municipality of the provider location.
+
+  - name: county
+    type: character
+    description: County of the provider location, as named by the source.
+
+  - name: state
+    type: character
+    description: State of the provider location.
+    notes: May sometimes be out of state.
+
+  - name: zip
+    type: character
+    description: Postal code of the provider location.
+    notes: Exact source text, including leading zeros and ZIP+4 extensions.
+
+  - name: location_suppressed
+    type: logical
+    description: TRUE if the source indicates the location has been suppressed or generalized for privacy.
+
+  - name: phone
+    type: character
+    description: Provider phone number as published by the source.
+    notes: Source text, unchanged. Not normalized.
+
+  - name: email
+    type: character
+    description: Provider email address.
+    
